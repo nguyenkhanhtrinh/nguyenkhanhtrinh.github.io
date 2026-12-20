@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Case study: test plan, test automation and CI/CD for a staff scheduling app · Nguyen Khanh Trinh</title>
+<meta name="description" content="Case study by Nguyen Khanh Trinh: risk-based test plan, Vitest, Postgres and Playwright test automation, and a GitHub Actions CI/CD pipeline for a shift and timesheet web app for a Finnish logistics company.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@500;700;800&family=Red+Hat+Text:wght@400;500;600&family=Red+Hat+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* Same system as index.html: navy ground, white ink, blue/teal/yellow/red scale */
+:root{color-scheme:dark;--bg:#0b1433;--panel:#121d45;--line:#26346a;--ink:#f3f5fb;--mute:#aeb8d8;--b:#3b4fd8;--t:#4fc1c6;--y:#f7e463;--r:#e8452c;--g:#7fd18b}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Red Hat Text",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Red Hat Display",system-ui,sans-serif;letter-spacing:-.02em;line-height:1.1;margin:0}
+h2{font-size:clamp(26px,3.2vw,36px);font-weight:800;max-width:26ch;text-wrap:balance}
+h3{font-size:19px;font-weight:700}
+p{margin:0}
+a{color:var(--t)}
+code,pre{font-family:"Red Hat Mono",ui-monospace,monospace}
+code{font-size:.92em;background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:0 4px}
+.wrap{max-width:1140px;margin:0 auto}
+.band{padding:clamp(32px,5vw,64px) max(5vw,16px)}
+.band+.band{border-top:1px solid var(--line)}
+.lead{color:var(--mute);max-width:66ch;margin-top:12px}
+nav{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;flex-wrap:wrap;gap:6px 22px;align-items:center;padding:12px max(5vw,16px)}
+nav b{font-family:"Red Hat Display",system-ui,sans-serif;font-weight:800;margin-right:auto;white-space:nowrap}
+nav b a{color:var(--ink);text-decoration:none}
+nav .links{display:flex;gap:22px}
+nav .links a{color:var(--mute);text-decoration:none;font-size:15px;padding:6px 0}
+nav .links a:hover,nav .links a:focus-visible{color:var(--ink)}
+@media(max-width:640px){nav .links{gap:16px;overflow-x:auto;width:100%}nav .links a{flex:none}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.tag{font-size:13px;color:var(--bg);background:var(--y);border-radius:99px;padding:2px 10px;font-weight:600;display:inline-block}
+.hero h1{font-size:clamp(34px,5vw,56px);font-weight:800;max-width:22ch;margin-top:14px;text-wrap:balance}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-top:30px}
+.stats div{background:var(--panel);padding:16px 18px}
+.stats strong{display:block;font-family:"Red Hat Display",system-ui,sans-serif;font-size:clamp(28px,3vw,38px);font-weight:800;line-height:1}
+.stats span{color:var(--mute);font-size:14px;display:block;margin-top:6px}
+@media(max-width:800px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:24px}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:22px}
+.box h3{margin-bottom:10px}
+.box ul{margin:0;padding-left:18px}
+.box li{margin:5px 0}
+.box p+p{margin-top:8px}
+@media(max-width:760px){.two{grid-template-columns:minmax(0,1fr)}}
+
+table{width:100%;border-collapse:collapse;margin-top:22px;font-size:15px}
+th,td{text-align:left;vertical-align:top;padding:12px 14px;border-top:1px solid var(--line)}
+th{font-family:"Red Hat Display",system-ui,sans-serif;font-size:14px;color:var(--mute);font-weight:700;border-top:0}
+td:first-child{font-weight:600;width:28%}
+.tbl{overflow-x:auto}
+.tbl table{min-width:560px}
+
+/* test pyramid */
+.pyr{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:28px;align-items:center;margin-top:26px}
+.levels{display:grid;gap:8px;justify-items:center}
+.lvl{border-radius:8px;padding:12px 14px;text-align:center;color:var(--bg);font-weight:600}
+.lvl b{display:block;font-family:"Red Hat Display",system-ui,sans-serif;font-size:18px}
+.lvl span{font-size:14px;font-weight:500}
+.lvl:nth-child(1){width:46%;background:var(--r);color:var(--ink)}
+.lvl:nth-child(2){width:64%;background:var(--y)}
+.lvl:nth-child(3){width:82%;background:var(--t)}
+.lvl:nth-child(4){width:100%;background:#7c8cff}
+.pyr .note{color:var(--mute)}
+.pyr .note p+p{margin-top:10px}
+@media(max-width:760px){.pyr{grid-template-columns:minmax(0,1fr)}}
+
+/* level cards with code */
+.lv{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:22px;margin-top:34px;padding-top:28px;border-top:1px solid var(--line)}
+.lv:first-of-type{border-top:0;padding-top:0}
+.lv .k{font-size:13px;font-weight:600;letter-spacing:.04em;text-transform:uppercase}
+.lv h3{font-size:22px;margin:6px 0 10px}
+.lv ul{margin:12px 0 0;padding-left:18px}
+.lv li{margin:4px 0}
+pre{margin:0;background:#070d24;border:1px solid var(--line);border-radius:10px;padding:16px;overflow-x:auto;font-size:13px;line-height:1.55;color:#d9def0}
+pre .c{color:#7f8bb5}
+pre .s{color:var(--g)}
+pre .f{color:var(--y)}
+.cap{color:var(--mute);font-size:13px;margin-top:8px}
+@media(max-width:860px){.lv{grid-template-columns:minmax(0,1fr)}}
+
+/* pipeline */
+.pipe{display:grid;grid-template-columns:minmax(0,.9fr) auto minmax(0,1.3fr) auto minmax(0,.9fr) auto minmax(0,1fr);gap:10px;align-items:center;margin-top:26px}
+.st{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px}
+.st b{display:block;font-family:"Red Hat Display",system-ui,sans-serif;font-size:16px;margin-bottom:4px}
+.st span{color:var(--mute);font-size:14px;line-height:1.45;display:block}
+.jobs{display:grid;gap:8px}
+.jobs .st{border-left:4px solid var(--t);padding:10px 12px}
+.gate{border-color:var(--y)}
+.gate b{color:var(--y)}
+.ship{border-left:4px solid var(--g)}
+.ar{color:var(--mute);font-size:22px;text-align:center}
+@media(max-width:900px){.pipe{grid-template-columns:minmax(0,1fr)}.ar{transform:rotate(90deg)}}
+.pnotes{margin-top:20px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.pnotes div{border-left:3px solid var(--line);padding-left:14px;color:var(--mute);font-size:15px}
+.pnotes b{color:var(--ink);display:block}
+@media(max-width:760px){.pnotes{grid-template-columns:minmax(0,1fr)}}
+
+/* story */
+.story{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;margin-top:24px;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.story div{padding:18px;background:var(--panel);border-right:1px solid var(--line)}
+.story div:last-child{border-right:0}
+.story b{display:block;font-family:"Red Hat Display",system-ui,sans-serif;color:var(--y);margin-bottom:6px}
+.story span{font-size:15px}
+@media(max-width:860px){.story{grid-template-columns:minmax(0,1fr)}.story div{border-right:0;border-bottom:1px solid var(--line)}.story div:last-child{border-bottom:0}}
+
+.uat{display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:10px;margin-top:22px;padding:0;list-style:none}
+.uat li{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px;font-size:15px}
+.uat li b{color:var(--t);font-family:"Red Hat Mono",monospace;font-weight:500;margin-right:6px}
+
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.chips span{border:1px solid var(--line);background:var(--panel);border-radius:99px;padding:5px 12px;font-size:14px}
+.back{display:inline-block;margin-top:26px;font-weight:600}
+footer{padding:22px max(5vw,16px);color:var(--mute);font-size:14px;border-top:1px solid var(--line)}
+</style>
+</head>
+<body>
+
+<nav><div class="wrap"><b><a href="./">Nguyen Khanh Trinh</a></b><span class="links"><a href="#context">Context</a><a href="#plan">Test plan</a><a href="#automation">Automation</a><a href="#pipeline">CI/CD</a><a href="#uat">UAT</a><a href="./#contact">Contact</a></span></div></nav>
+
+<header class="band hero"><div class="wrap">
+ <span class="tag">Case study · Finland · 2026</span>
+ <h1>Test plan, test automation and CI/CD for a staff scheduling app</h1>
+ <p class="lead">A logistics staffing company in Finland moved its shift planning and monthly timesheets from a shared spreadsheet to a web app. Before real workers clocked real hours in a pilot, I set up the quality side: a risk-based test plan, three levels of automated tests and a pipeline that checks every change before it can go live.</p>
+ <div class="stats">
+  <div><strong>69</strong><span>automated tests: 20 unit, 33 database, 8 browser tests run on desktop and phone (16 runs)</span></div>
+  <div><strong>~97%</strong><span>line coverage of the pay and schedule logic, with a 90% gate in CI</span></div>
+  <div><strong>3</strong><span>parallel CI jobs on every pull request, about 1.5 minutes in total</span></div>
+  <div><strong>15</strong><span>manual acceptance scenarios for real iPhone and Android phones</span></div>
+ </div>
+</div></header>
+
+<section class="band" id="context"><div class="wrap">
+ <h2>The product and what was at stake</h2>
+ <div class="two">
+  <div class="box">
+   <h3>The app</h3>
+   <ul>
+    <li><b>Worker app</b> on the phone browser: start, pause and stop the shift clock, see this and next week's shifts, confirm or decline a shift, request days off.</li>
+    <li><b>Manager dashboard</b>: weekly schedule across several sites, open positions, repeating shifts for permanent staff, leave and timesheet approval, month-end exports for invoicing and payroll.</li>
+    <li><b>Stack</b>: Next.js and TypeScript on Vercel, Supabase Postgres in an EU region, row-level security per role.</li>
+   </ul>
+  </div>
+  <div class="box">
+   <h3>Main risks I tested for</h3>
+   <ul>
+    <li><b>Wrong pay.</b> Hours, breaks and evening, night and Sunday supplements must be right to the minute.</li>
+    <li><b>Data leaks (GDPR).</b> A worker must only ever see their own hours and profile.</li>
+    <li><b>Duplicate records.</b> Warehouse signal is weak and people tap twice.</li>
+    <li><b>Time zones.</b> Finnish daylight saving changes must not move a shift to the wrong day.</li>
+    <li><b>Broken releases.</b> A database change must never reach production untested.</li>
+   </ul>
+  </div>
+ </div>
+</div></section>
+
+<section class="band" id="plan"><div class="wrap">
+ <h2>Test plan: test each risk at the cheapest level that can catch it</h2>
+ <p class="lead">The written plan covers scope, approach, entry and exit criteria, defect severities, test data and risks. The core is a test pyramid: many fast checks of the logic and the database, a few browser tests of the critical paths, and manual testing only for what automation cannot judge.</p>
+ <div class="pyr">
+  <div class="levels" role="img" aria-label="Test pyramid: manual acceptance on top, then end-to-end, database and unit tests at the base">
+   <div class="lvl"><b>Manual / UAT</b><span>15 scenarios on real phones</span></div>
+   <div class="lvl"><b>End-to-end</b><span>Playwright · 8 tests × 2 screens</span></div>
+   <div class="lvl"><b>Database rules and security</b><span>Vitest + Postgres 16 · 33 tests</span></div>
+   <div class="lvl"><b>Unit: pay and schedule logic</b><span>Vitest · 20 tests · 90% coverage gate</span></div>
+  </div>
+  <div class="note">
+   <p><b style="color:var(--ink)">Why put so much at the database level?</b> In this app the security rules and the "no duplicates" rules live in Postgres itself, as row-level security policies and constraints. Testing them directly is fast and proves the rule holds whatever the screen does.</p>
+   <p><b style="color:var(--ink)">Exit criteria for the pilot:</b> all automated tests green, all 15 manual scenarios passed on iPhone and Android, no open Critical or High defects, and pilot-week hours matching the old spreadsheet to within one minute per person per day.</p>
+  </div>
+ </div>
+ <div class="tbl"><table>
+  <thead><tr><th>Severity</th><th>Meaning</th><th>Example</th><th>Fix by</th></tr></thead>
+  <tbody>
+   <tr><td style="color:var(--r)">Critical</td><td>Wrong pay, data leak, or nobody can work</td><td>A worker sees another person's hours</td><td>Same day</td></tr>
+   <tr><td style="color:#f09a46">High</td><td>A main task is blocked with no workaround</td><td>Cannot approve leave</td><td>Before the next pilot day</td></tr>
+   <tr><td style="color:var(--y)">Medium</td><td>A workaround exists</td><td>Export needs a manual fix</td><td>Within the pilot week</td></tr>
+   <tr><td style="color:var(--mute)">Low</td><td>Cosmetic or wording</td><td>Mixed Finnish and English label</td><td>Backlog</td></tr>
+  </tbody>
+ </table></div>
+ <p class="cap">Rule in the plan: every fixed Critical or High defect gets an automated test that would have caught it.</p>
+</div></section>
+
+<section class="band" id="automation"><div class="wrap">
+ <h2>Test automation, level by level</h2>
+
+ <div class="lv">
+  <div>
+   <span class="k" style="color:#7c8cff">Unit · Vitest</span>
+   <h3>Pay and schedule calculations</h3>
+   <p>The code that turns clock records into payable hours and builds the weekly schedule.</p>
+   <ul>
+    <li>Worked time = elapsed minus breaks minus meal; never negative; running shifts count up to now.</li>
+    <li>Payroll split into morning, evening, night and Sunday minutes, and the parts always add up.</li>
+    <li>Open positions only on the right weekdays and dates; ISO week numbers at New Year.</li>
+    <li>Runs in Helsinki time, so daylight saving weeks behave as in production.</li>
+   </ul>
+  </div>
+  <div>
+<pre><span class="f">it</span>(<span class="s">"takes off breaks and the meal"</span>, () =&gt; {
+  <span class="f">const</span> e = entry(<span class="s">"2026-12-21T06:00+02:00"</span>,
+                  <span class="s">"2026-12-21T14:00+02:00"</span>, <span class="c">/* meal */</span> 30);
+  <span class="f">const</span> b = [brk(<span class="s">"…T09:00+02:00"</span>, <span class="s">"…T09:15+02:00"</span>)];
+  expect(workedMinutes(e, b)).toBe(480 - 15 - 30);
+});</pre>
+  </div>
+ </div>
+
+ <div class="lv">
+  <div>
+   <span class="k" style="color:var(--t)">Database · Vitest + Postgres 16</span>
+   <h3>Security and business rules where they live</h3>
+   <p>Every run builds a fresh database from all migrations, then acts as different signed-in people. Each test runs in a transaction that is rolled back, so tests never affect each other.</p>
+   <ul>
+    <li>Row-level security is on for every table; anonymous and uninvited users read nothing.</li>
+    <li>A worker cannot see others' hours, clock in for someone else, approve their own hours or leave, or promote themselves.</li>
+    <li>One running clock, no overlapping records, no overlapping leave, one shift per person per day.</li>
+    <li>Approved leave frees the shift; every change to hours is in the audit log.</li>
+   </ul>
+  </div>
+  <div>
+<pre><span class="c">// Each test starts from the same data</span>
+beforeEach(() =&gt; c.query(<span class="s">"begin"</span>));
+afterEach(() =&gt; c.query(<span class="s">"rollback"</span>));
+
+<span class="f">it</span>(<span class="s">"rejects two clock records that cover
+    the same time (double tap)"</span>, <span class="f">async</span> () =&gt; {
+  <span class="f">await</span> clockIn(worker, <span class="s">"06:00"</span>, <span class="s">"14:00"</span>);
+  expect(<span class="f">await</span> errorOf(c, insertEntry(worker, <span class="s">"13:00"</span>, <span class="s">"15:00"</span>)))
+    .toMatch(<span class="s">/time_entries_no_overlap/</span>);
+});</pre>
+   <p class="cap">Simplified from the real test, which uses full timestamps.</p>
+  </div>
+ </div>
+
+ <div class="lv">
+  <div>
+   <span class="k" style="color:var(--y)">End-to-end · Playwright</span>
+   <h3>The real app in a browser, desktop and phone</h3>
+   <p>The production build runs in Chromium on a desktop screen and a Pixel 7 screen. The test answers the backend calls itself, so no real account or personal data is ever used.</p>
+   <ul>
+    <li>Protected pages send a signed-out user to sign-in and remember where they were going.</li>
+    <li>Email code sign-in: input cleaned, button waits for 6 digits, backend errors shown.</li>
+    <li>An uninvited person sees "account not active".</li>
+    <li>A crafted <code>?next=//other-site</code> link never sends people off the app.</li>
+   </ul>
+  </div>
+  <div>
+<pre><span class="f">test</span>(<span class="s">"never sends people to another website
+      after sign-in"</span>, <span class="f">async</span> ({ page }) =&gt; {
+  <span class="f">await</span> mockSupabase(page, { <span class="c">/* otp + verify OK */</span> });
+  <span class="f">await</span> page.goto(<span class="s">"/login?next=//evil.example"</span>);
+  <span class="f">await</span> page.getByLabel(<span class="s">/Email/</span>).fill(<span class="s">"worker@test.invalid"</span>);
+  <span class="f">await</span> page.getByRole(<span class="s">"button"</span>, { name: <span class="s">/Send sign-in link/</span> }).click();
+  <span class="f">await</span> page.getByLabel(<span class="s">/Code/</span>).fill(<span class="s">"123456"</span>);
+  <span class="f">await</span> page.getByRole(<span class="s">"button"</span>, { name: <span class="s">/Sign in$/</span> }).click();
+  <span class="f">await</span> expect(page).toHaveURL(<span class="s">/^http:\/\/localhost:\d+\/(\?.*)?$/</span>);
+});</pre>
+  </div>
+ </div>
+</div></section>
+
+<section class="band" id="story"><div class="wrap">
+ <h2>From a real bug to a permanent regression test</h2>
+ <div class="story">
+  <div><b>1 · Found</b><span>Testing on phones turned up duplicate leave requests. The same double tap, or a retry on a weak signal, could also create two clock records for one shift, which means double pay.</span></div>
+  <div><b>2 · Fixed at the root</b><span>Instead of only disabling the button, the database now refuses overlapping clock records, a second running clock and overlapping leave.</span></div>
+  <div><b>3 · Locked in</b><span>Database tests cover each rule, including the cases that must still work, such as two different workers on the same hours.</span></div>
+  <div><b>4 · Proved</b><span>I removed the fix on purpose: 3 tests failed. Put it back: all green. A test that cannot fail proves nothing.</span></div>
+ </div>
+</div></section>
+
+<section class="band" id="pipeline"><div class="wrap">
+ <h2>CI/CD: nothing reaches production without passing all three checks</h2>
+ <p class="lead">GitHub Actions runs on every pull request and every push to the main and pilot branches. Vercel builds a preview link for each pull request, so the change can be tried on a phone before it is merged.</p>
+ <div class="pipe" role="img" aria-label="Pipeline: pull request runs three parallel jobs, all must pass, then the database migrations and app are deployed">
+  <div class="st"><b>Pull request</b><span>or push to main / pilot</span></div>
+  <div class="ar" aria-hidden="true">→</div>
+  <div class="jobs">
+   <div class="st"><b>Quality</b><span>lint · type check · unit tests · coverage report</span></div>
+   <div class="st"><b>Database</b><span>all migrations on fresh Postgres 16 · RLS · rules</span></div>
+   <div class="st"><b>Build + E2E</b><span>production build · Playwright desktop + phone</span></div>
+  </div>
+  <div class="ar" aria-hidden="true">→</div>
+  <div class="st gate"><b>All green?</b><span>No: merge blocked, report and traces uploaded</span></div>
+  <div class="ar" aria-hidden="true">→</div>
+  <div class="st ship"><b>Deploy</b><span>migrations to Supabase (with approval step), then the app on Vercel</span></div>
+ </div>
+ <div class="pnotes">
+  <div><b>Fast feedback</b>The three jobs run in parallel and finish in about a minute and a half, so the checks never slow the team down.</div>
+  <div><b>Useful when red</b>Coverage is summarised on the run page; on failure the Playwright report with screenshots and traces is attached.</div>
+  <div><b>It earned its place</b>The very first run failed the type check in a clean environment, a "works on my machine" problem that would otherwise have shown up at deploy time.</div>
+ </div>
+</div></section>
+
+<section class="band" id="uat"><div class="wrap">
+ <h2>Manual and acceptance testing on real phones</h2>
+ <p class="lead">Automation cannot judge a locked phone, a lost signal in a warehouse, or whether a supervisor finds the screen easy. These scenarios are run with the site supervisor on iPhone and Android before go-live, and recorded as pass or fail with screenshots.</p>
+ <ul class="uat">
+  <li><b>M2</b>Start shift, take a break, lock the phone for 2 minutes, unlock and stop: the timer keeps counting and there is exactly one record.</li>
+  <li><b>M3</b>Tap Start twice quickly: only one clock record.</li>
+  <li><b>M4</b>Airplane mode during a shift, then back on: a friendly message, then the app recovers by itself.</li>
+  <li><b>M9</b>Day off approved on a day with a shift: the shift opens and the worker leaves the pick list.</li>
+  <li><b>M13</b>Month-end export matches the old spreadsheet for the pilot week, within 1 minute per person per day.</li>
+  <li><b>M14</b>A worker opens the manager page: a clear message and no data.</li>
+ </ul>
+</div></section>
+
+<section class="band"><div class="wrap">
+ <h2>My role and tools</h2>
+ <div class="two">
+  <div class="box">
+   <h3>What I did</h3>
+   <ul>
+    <li>Analysed the risks with the client's needs and wrote the test plan.</li>
+    <li>Designed the test levels and test cases, and set the entry and exit criteria.</li>
+    <li>Built the automated tests and the CI/CD pipeline, working with an AI coding assistant (Claude Code) and reviewing every test.</li>
+    <li>Checked that the tests really catch bugs, with deliberate regressions.</li>
+    <li>Plan the pilot acceptance testing with the site supervisor.</li>
+   </ul>
+  </div>
+  <div class="box">
+   <h3>About the code</h3>
+   <p>The repository belongs to a client project and is private. I am happy to walk through the test plan, the tests and a CI run in an interview.</p>
+   <p>All test data is made up: test users use <code>@test.invalid</code> addresses, and no real staff data is used in tests, screenshots or CI logs.</p>
+  </div>
+ </div>
+ <div class="chips"><span>Test strategy and risk-based planning</span><span>Playwright</span><span>Vitest</span><span>TypeScript</span><span>PostgreSQL and row-level security</span><span>Supabase</span><span>GitHub Actions</span><span>Vercel</span><span>Code coverage gates</span><span>Mocking backend calls</span><span>Mobile web testing</span><span>UAT</span></div>
+ <a class="back" href="./#work">← Back to all projects</a>
+</div></section>
+
+<footer><div class="wrap">Nguyen Khanh Trinh · Senior QA Specialist · Espoo, Finland</div></footer>
+</body></html>

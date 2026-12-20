@@ -92,6 +92,8 @@ nav a:hover,nav a:focus-visible{color:var(--ink)}
 .case{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:22px;display:flex;flex-direction:column;gap:12px}
 .tag{font-size:13px;color:var(--bg);background:var(--t);border-radius:99px;padding:2px 10px;align-self:flex-start;font-weight:600}
 .case.lead-case .tag{background:var(--y)}
+.case.new-case{border-color:var(--y)}
+.case.new-case .tag{background:var(--r);color:var(--ink)}
 .case p.d{color:var(--mute);font-size:15px}
 .case ul{margin:0;padding-left:18px;font-size:15px}
 .case li{margin:3px 0}
@@ -108,8 +110,15 @@ nav a:hover,nav a:focus-visible{color:var(--ink)}
 </section>
 <section class="band" id="work"><div class="wrap">
  <h2>Selected projects</h2>
- <p class="lead">Hands-on test automation and technical testing, from telecom labs to fintech APIs.</p>
+ <p class="lead">Hands-on test automation and technical testing, from telecom labs to fintech APIs, and now a web app in Finland.</p>
  <div class="cases">
+  <article class="case lead-case new-case">
+   <span class="tag">New · Finland · 2026</span>
+   <h3>Test plan, Playwright automation and CI/CD for a staff scheduling app</h3>
+   <p class="d">Shift, clock-in and timesheet web app for a Finnish logistics company, built on Next.js and Supabase.</p>
+   <ul><li>Risk-based test plan: test pyramid, exit criteria, 15 acceptance scenarios on real phones.</li><li>69 automated tests: Vitest unit, Postgres security and business rules, Playwright on desktop and phone.</li><li>GitHub Actions pipeline: 3 parallel jobs on every pull request, 90% coverage gate, deploy only when green.</li></ul>
+   <p class="result"><b>Result:</b> every change checked in about 1.5 minutes before it reaches the pilot. <a href="staff-platform.html">Read the case study →</a></p>
+  </article>
   <article class="case lead-case">
    <span class="tag">AT&amp;T · NashTech · 2009–2013</span>
    <h3>Automating system tests for a 3G mobile network</h3>
@@ -266,12 +275,12 @@ nav a:hover,nav a:focus-visible{color:var(--ink)}
  <h2>Skills and certifications</h2>
  <p class="lead">Broad testing and delivery experience, deep telecom knowledge, and the skills I am building up now.</p>
  <div class="sk">
-  <div><h3><i style="background:var(--y)"></i>Test automation</h3><div class="chips"><span>Selenium</span><span>Robot Framework</span><span>Postman API automation</span><span>Coded UI</span><span>Katalon</span><span>Easy Test</span><span>Silk Test, WinRunner</span><span>Jenkins, CI/CD</span><span>Python, Perl, Bash</span></div></div>
+  <div><h3><i style="background:var(--y)"></i>Test automation</h3><div class="chips"><span>Selenium</span><span>Robot Framework</span><span>Postman API automation</span><span>Coded UI</span><span>Katalon</span><span>Easy Test</span><span>Silk Test, WinRunner</span><span>Playwright</span><span>Vitest</span><span>GitHub Actions, Jenkins, CI/CD</span><span>TypeScript, Python, Perl, Bash</span></div></div>
   <div><h3><i style="background:var(--t)"></i>Testing</h3><div class="chips"><span>Test strategy and planning</span><span>Test team leadership</span><span>System and end-to-end testing</span><span>Integration and regression</span><span>Acceptance testing</span><span>ETL and data warehouse testing</span><span>API testing (Postman)</span><span>Performance (JMeter, BlazeMeter, SQL Profiler)</span><span>Security testing</span><span>Mobile and web testing</span><span>Salesforce testing (SOQL, SOSL)</span><span>Root cause analysis</span></div></div>
   <div><h3><i style="background:var(--b)"></i>Coaching and delivery</h3><div class="chips"><span>Scrum Master</span><span>Project and program management</span><span>Agile coaching</span><span>Stakeholder management</span><span>Risk management</span><span>Budgets and SLAs</span><span>Quality management</span><span>Reporting to senior leadership</span><span>Onsite work: UK, Germany</span></div></div>
   <div><h3><i style="background:#47a9cf"></i>Telecom and networking</h3><div class="chips"><span>UMTS, UTRAN, RNC, NodeB</span><span>GSM, GPRS, 3GPP NBAP</span><span>VoIP: SIP, H.323</span><span>TCP/IP, RADIUS, SSH</span><span>Cisco lab setup</span><span>Wireshark</span><span>OAM and KPI tools</span></div></div>
-  <div><h3><i style="background:var(--t)"></i>Tools and tech</h3><div class="chips"><span>Jira, Xray, Confluence</span><span>HP Quality Center</span><span>GitHub, SVN</span><span>SQL: MS SQL, Oracle</span><span>SQL Profiler, .NET</span><span>Linux, Solaris, Windows</span><span>AI tools and prompt engineering</span></div></div>
-  <div><h3><i style="background:var(--r)"></i>Building now</h3><div class="chips"><span>Playwright</span><span>Python and Robot Framework</span><span>Finnish language</span><span>ICT studies in Finnish and English, Metropolia</span></div></div>
+  <div><h3><i style="background:var(--t)"></i>Tools and tech</h3><div class="chips"><span>Jira, Xray, Confluence</span><span>HP Quality Center</span><span>GitHub, SVN</span><span>SQL: PostgreSQL, MS SQL, Oracle</span><span>SQL Profiler, .NET</span><span>Linux, Solaris, Windows</span><span>AI tools and prompt engineering</span></div></div>
+  <div><h3><i style="background:var(--r)"></i>Building now</h3><div class="chips"><span>Playwright (in use since 2026)</span><span>Python and Robot Framework</span><span>Finnish language</span><span>ICT studies in Finnish and English, Metropolia</span></div></div>
  </div>
  <div class="certs">
   <div class="cert"><b>ISTQB® CTFL</b><span>Certified Tester Foundation Level</span></div>
