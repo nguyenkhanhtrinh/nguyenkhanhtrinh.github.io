@@ -4,7 +4,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Nguyen Khanh Trinh Portfolio</title>
 <meta name="description" content="Nguyen Khanh Trinh: Senior QA Specialist based in Espoo, Finland, focused on hands-on testing and test automation. 10+ years in software and system testing across telecom, insurance, data and web projects.">
-<meta name="claude:search" content="A one-page professional portfolio for a test lead, QA engineer and Scrum Master. Visitors scroll through awards, a career timeline, selected projects, a working approach, recommendations from former managers, an honest skills matrix, certifications and contact details. Deep navy page with colour-coded timeline bars, like an online CV or personal resume website.">
+<meta name="claude:search" content="A one-page professional portfolio for a test lead, QA engineer and Scrum Master. Visitors scroll through awards, a career timeline, selected projects with a linked testing case study, a working approach, recommendations from former managers, an honest skills matrix, certifications and contact details. Deep navy page with colour-coded timeline bars, like an online CV or personal resume website.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@500;700;800&family=Red+Hat+Text:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -97,6 +97,11 @@ nav a:hover,nav a:focus-visible{color:var(--ink)}
 .case li{margin:3px 0}
 .result{border-top:1px solid var(--line);padding-top:12px;margin-top:auto;font-size:15px}
 .result b{color:var(--y)}
+.case.feature{grid-column:1/-1;border-color:var(--y)}
+.case.feature ul{columns:2;column-gap:32px}
+.case.feature li{break-inside:avoid}
+.case .more{font-weight:600;white-space:nowrap}
+@media(max-width:760px){.case.feature ul{columns:1}}
 @media(max-width:1000px){.cases{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:640px){.cases{grid-template-columns:minmax(0,1fr)}}
 </style>
@@ -108,8 +113,15 @@ nav a:hover,nav a:focus-visible{color:var(--ink)}
 </section>
 <section class="band" id="work"><div class="wrap">
  <h2>Selected projects</h2>
- <p class="lead">Hands-on test automation and technical testing, from telecom labs to fintech APIs.</p>
+ <p class="lead">Hands-on test automation and technical testing, from telecom labs and fintech APIs to a full test setup and CI/CD pipeline for a Finnish scheduling app.</p>
  <div class="cases">
+  <article class="case lead-case feature">
+   <span class="tag">Finnish logistics company · 2026</span>
+   <h3><a href="scheduling-app-case-study.html" style="color:inherit;text-decoration:none">Test plan, test automation and CI/CD for a staff scheduling app</a></h3>
+   <p class="d">A shift planning and timesheet web app (Next.js, Supabase Postgres) replacing a shared spreadsheet before a live pilot.</p>
+   <ul><li>Wrote a risk-based test plan around wrong pay, GDPR data leaks, duplicate records and daylight saving.</li><li>Built 69 automated tests: Vitest unit tests, Postgres row-level security tests and Playwright on desktop and phone.</li><li>Set up GitHub Actions: three parallel checks in about 1.5 minutes gate every deploy.</li><li>Turned a real double-tap bug into database rules and regression tests, and proved they fail without the fix.</li></ul>
+   <p class="result"><b>Result:</b> about 97% coverage of the pay logic and no untested change reaching production. <a class="more" href="scheduling-app-case-study.html">Read the case study →</a></p>
+  </article>
   <article class="case lead-case">
    <span class="tag">AT&amp;T · NashTech · 2009–2013</span>
    <h3>Automating system tests for a 3G mobile network</h3>
